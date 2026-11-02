@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>DJT: Unifying Latent Denoiser with Decoder Makes Robust Image Generation</title>
+  <meta name="description" content="DJT (Denoise-decode Joint Transformer) jointly learns latent denoising and image reconstruction with a shared backbone, reaching gFID 0.97 on ImageNet 256×256 with up to 30% fewer parameters than the counterpart pipeline.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="DJT: Unifying Latent Denoiser with Decoder Makes Robust Image Generation">
+  <meta property="og:description" content="One shared backbone for latent denoising and image decoding: gFID 0.97 on ImageNet 256×256 and a decoder that is robust to imperfect latents.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='7' y='2' width='18' height='14' rx='2.5' fill='%23b7dea9'/%3E%3Crect x='2' y='19' width='13' height='11' rx='2.5' fill='%2383c5e3'/%3E%3Crect x='17' y='19' width='13' height='11' rx='2.5' fill='%23f2bea0'/%3E%3C/svg%3E">
+
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" integrity="sha384-43gviWU0YVjaDtb/GhzOouOXtZMP/7XUzwPTstBeZFe/+rCMvRwr4yROQP43s0Xk" crossorigin="anonymous" onload="renderMathInElement(document.body)"></script>
+
+  <link rel="stylesheet" href="static/css/style.css">
+</head>
+<body>
+
+<main id="top">
+
+  <!-- ============================== Hero ============================== -->
+  <section class="hero">
+    <p class="eyebrow">DJT &middot; Denoise-decode Joint Transformer</p>
+    <h1>Unifying Latent Denoiser with Decoder Makes Robust Image Generation</h1>
+
+    <p class="authors">
+      <span>Lu Wang</span>, <span>Tianren Ma</span>, <span>Mu Zhang</span>, <span>Qixiang Ye<sup>*</sup></span>
+    </p>
+    <p class="affiliation">University of Chinese Academy of Sciences</p>
+    <p class="contact"><a href="mailto:wanglu243@mails.ucas.ac.cn">wanglu243@mails.ucas.ac.cn</a> &middot; <a href="mailto:qxye@ucas.ac.cn">qxye@ucas.ac.cn</a> &middot; <sup>*</sup>Corresponding author</p>
+
+    <!-- TODO: once a resource is public, give its <a> an href and drop the "is-soon" class and the badge. -->
+    <div class="links">
+      <a class="btn is-soon" aria-disabled="true">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8"/></svg>
+        Paper <span class="badge">Coming soon</span>
+      </a>
+      <a class="btn is-soon" aria-disabled="true">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 18l6-6-6-6M8 6l-6 6 6 6"/></svg>
+        Code <span class="badge">Coming soon</span>
+      </a>
+      <a class="btn is-soon" aria-disabled="true">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><path d="M3.27 6.96L12 12.01l8.73-5.05M12 22.08V12"/></svg>
+        Models <span class="badge">Coming soon</span>
+      </a>
+    </div>
+  </section>
+
+  <!-- ============================== Teaser ============================== -->
+  <section class="teaser">
+    <div class="container">
+      <figure>
+        <div class="sample-grid is-teaser" role="img" aria-label="Generated ImageNet 256×256 samples from DJT-XL">
+          <img src="static/images/samples/teaser_01.webp" width="256" height="256" alt="">
+          <img src="static/images/samples/teaser_02.webp" width="256" height="256" alt="">
+          <img src="static/images/samples/teaser_03.webp" width="256" height="256" alt="">
+          <img src="static/images/samples/teaser_04.webp" width="256" height="256" alt="">
+          <img src="static/images/samples/teaser_05.webp" width="256" height="256" alt="">
+          <img src="static/images/samples/teaser_06.webp" width="256" height="256" alt="">
+          <img src="static/images/samples/teaser_07.webp" width="256" height="256" alt="">
+          <img src="static/images/samples/teaser_08.webp" width="256" height="256" alt="">
+          <img src="static/images/samples/teaser_09.webp" width="256" height="256" alt="">
+          <img src="static/images/samples/teaser_10.webp" width="256" height="256" alt="">
+          <img src="static/images/samples/teaser_11.webp" width="256" height="256" alt="">
+          <img src="static/images/samples/teaser_12.webp" width="256" height="256" alt="">
+          <img src="static/images/samples/teaser_13.webp" width="256" height="256" alt="">
+          <img src="static/images/samples/teaser_14.webp" width="256" height="256" alt="">
+          <img src="static/images/samples/teaser_15.webp" width="256" height="256" alt="">
+          <img src="static/images/samples/teaser_16.webp" width="256" height="256" alt="">
+          <img src="static/images/samples/teaser_17.webp" width="256" height="256" alt="">
+          <img src="static/images/samples/teaser_18.webp" width="256" height="256" alt="">
+          <img src="static/images/samples/teaser_19.webp" width="256" height="256" alt="">
+          <img src="static/images/samples/teaser_20.webp" width="256" height="256" alt="">
+          <img src="static/images/samples/teaser_21.webp" width="256" height="256" alt="">
+          <img src="static/images/samples/teaser_22.webp" width="256" height="256" alt="">
+          <img src="static/images/samples/teaser_23.webp" width="256" height="256" alt="">
+          <img src="static/images/samples/teaser_24.webp" width="256" height="256" alt="">
+          <img src="static/images/samples/teaser_25.webp" width="256" height="256" alt="">
+          <img src="static/images/samples/teaser_26.webp" width="256" height="256" alt="">
+          <img src="static/images/samples/teaser_27.webp" width="256" height="256" alt="">
+          <img src="static/images/samples/teaser_28.webp" width="256" height="256" alt="">
+          <img src="static/images/samples/teaser_29.webp" width="256" height="256" alt="">
+          <img src="static/images/samples/teaser_30.webp" width="256" height="256" alt="">
+          <img src="static/images/samples/teaser_31.webp" width="256" height="256" alt="">
+          <img src="static/images/samples/teaser_32.webp" width="256" height="256" alt="">
+        </div>
+        <figcaption class="center">Generated samples on ImageNet 256&times;256 using DJT-XL.</figcaption>
+      </figure>
+
+    </div>
+  </section>
+
+  <!-- ============================== Abstract ============================== -->
+  <section id="abstract" class="section alt">
+    <div class="narrow">
+      <p class="kicker">Abstract</p>
+      <p class="abstract">
+        Despite the substantial progress of latent diffusion models, the gap between generated latents and those encoded from real data remains.
+        In this study, we explore a simple-yet-effective approach that jointly learns denoising and image reconstruction from encoded image latents, termed the <strong>D</strong>enoise-decode <strong>J</strong>oint <strong>T</strong>ransformer (<strong>DJT</strong>).
+        During training, the denoising and reconstruction objectives shape the shared backbone together, while each task-specific head specializes in its corresponding task.
+        At inference time, the model acts like a recursive transformer: it first operates as a denoiser to iteratively produce a final latent sample and then as a decoder to map the latent into an image.
+        Experiments on ImageNet show that DJT-XL achieves gFID=<strong>0.97</strong>, with <strong>30%</strong> less parameters than the counterpart pipeline.
+        Representation analysis further shows that the joint training strategy strengthens the alignment between denoising and decoding representations and improves their functional compatibility.
+      </p>
+    </div>
+  </section>
+
+  <!-- ============================== Motivation ============================== -->
+  <section id="motivation" class="section">
+    <div class="container">
+      <header class="section-head">
+        <p class="kicker">Motivation</p>
+        <h2>Why unify the denoiser and the decoder?</h2>
+        <p class="lead">In latent diffusion, the decoder is trained on latents encoded from real images, but at inference time it must decode latents produced by the denoiser. This train&ndash;test mismatch is especially large in high-dimensional representation spaces. Meanwhile, independently trained denoisers and decoders show substantial representational similarity under unbiased CKA, which suggests that the two tasks share considerable intermediate structure. Motivated by this observation, DJT brings denoising and decoding into a shared backbone, so both objectives shape the representations used to generate an image. </p>
+      </header>
+
+      <div class="split figure-pair">
+        <figure class="figure-card">
+          <img src="static/images/figures/distribution_shift.svg" width="3189" height="1587" alt="Illustration: real latents, generated latents and the region covered by the decoder, for the original decoder and for the DJT decoder" loading="lazy">
+          <figcaption><strong>Train&ndash;test mismatch.</strong> Shaded areas mark generated latents outside the decoder's coverage.</figcaption>
+        </figure>
+        <figure class="figure-card">
+          <img class="cka-plot" src="static/images/figures/cka_rae.png" width="693" height="479" alt="Layer-wise similarity between the RAE denoiser and decoder, decreasing with depth and above both null baselines" loading="lazy">
+          <figcaption><strong>Unbiased CKA</strong> between the independently trained RAE denoiser and decoder, shown layer by layer.</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================== Method ============================== -->
+  <section id="method" class="section alt">
+    <div class="container">
+      <header class="section-head">
+        <p class="kicker">Method</p>
+        <h2>One shared backbone, two lightweight heads</h2>
+        <p class="lead">DJT shares a common backbone between the denoiser and the decoder, and branches into two shallow task-specific heads for velocity prediction and image reconstruction. A mode token \(m\in\{m_{\text{diff}},m_{\text{dec}}\}\) tells the backbone which task it is performing.</p>
+      </header>
+
+      <figure class="figure-card architecture">
+        <div class="scroll-x">
+          <img src="static/images/figures/architecture.svg" width="389" height="168" alt="DJT architecture: a shared backbone feeding a denoising head and a decoding head, with the inputs of each mode">
+        </div>
+        <figcaption><strong>Overview of DJT.</strong> The denoising and decoding paths share the same backbone and use separate task-specific heads. Both objectives jointly optimize the shared backbone.</figcaption>
+      </figure>
+
+      <div class="split spaced">
+        <div class="card">
+          <h3>Training: a Bernoulli router</h3>
+          <p>Each sample is assigned to reconstruction with probability \(p=0.1\) and to denoising otherwise. It passes through the shared backbone and its task-specific head, so both objectives update the backbone during training.</p>
+        </div>
+        <div class="card">
+          <h3>Inference: denoise, then decode</h3>
+          <p>Starting from Gaussian noise, DJT uses the shared backbone and denoising head to generate a latent with 50 Euler steps. It then switches to decoding mode and reuses the same backbone with the decoding head to produce an image in a single pass.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================== Results ============================== -->
+  <section id="results" class="section">
+    <div class="container">
+      <header class="section-head">
+        <p class="kicker">Results</p>
+        <h2>State-of-the-art generation with a lighter pipeline</h2>
+        <p class="lead">On class-conditional ImageNet 256&times;256, DJT-XL achieves gFID <strong>0.97</strong> with guidance and <strong>1.29</strong> without guidance after 800 epochs of training. The model uses 870M unique parameters, about 31% fewer than RAE (1,254M).</p>
+      </header>
+
+      <figure>
+        <div class="table-wrap">
+          <table class="main-table">
+            <thead>
+              <tr>
+                <th rowspan="2">Method</th>
+                <th rowspan="2">Params</th>
+                <th rowspan="2">Dim</th>
+                <th rowspan="2">Epochs</th>
+                <th colspan="4" class="group">Generation w/o guidance</th>
+                <th colspan="4" class="group">Generation w/ guidance</th>
+              </tr>
+              <tr>
+                <th>gFID &darr;</th><th>IS &uarr;</th><th>Prec. &uarr;</th><th>Rec. &uarr;</th>
+                <th>gFID &darr;</th><th>IS &uarr;</th><th>Prec. &uarr;</th><th>Rec. &uarr;</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>DiT</td><td>675+49M</td><td>4</td><td>1400</td><td>9.62</td><td>121.5</td><td>0.67</td><td>0.67</td><td>2.27</td><td>278.2</td><td>0.83</td><td>0.57</td></tr>
+              <tr><td>SiT</td><td>675+49M</td><td>4</td><td>1400</td><td>8.61</td><td>131.7</td><td>0.68</td><td>0.67</td><td>2.06</td><td>270.3</td><td>0.82</td><td>0.59</td></tr>
+              <tr><td>REPA</td><td>675+49M</td><td>4</td><td>800</td><td>5.78</td><td>158.3</td><td>0.70</td><td>0.68</td><td>1.29</td><td>306.3</td><td>0.79</td><td>0.64</td></tr>
+              <tr><td>DDT</td><td>675+49M</td><td>4</td><td>400</td><td>6.27</td><td>154.7</td><td>0.68</td><td>0.69</td><td>1.26</td><td>310.6</td><td>0.79</td><td>0.65</td></tr>
+              <tr><td>LightningDiT</td><td>675+41M</td><td>32</td><td>800</td><td>2.17</td><td>205.6</td><td>0.77</td><td>0.65</td><td>1.35</td><td>295.3</td><td>0.79</td><td>0.65</td></tr>
+              <tr><td>REPA-E</td><td>675+41M</td><td>32</td><td>800</td><td>1.70</td><td>217.3</td><td>0.77</td><td>0.66</td><td>1.15</td><td>304.0</td><td>0.79</td><td>0.66</td></tr>
+              <tr><td>PAE<sup>*</sup></td><td>675+309M</td><td>32</td><td>800</td><td>1.43</td><td>244.8</td><td>0.78</td><td>0.66</td><td>1.03</td><td>296.9</td><td>0.79</td><td>0.67</td></tr>
+              <tr><td>RiT</td><td>676+415M</td><td>384</td><td>800</td><td>1.45</td><td>231.6</td><td>0.81</td><td>0.62</td><td>1.14</td><td>299.7</td><td>0.80</td><td>0.63</td></tr>
+              <tr><td>RAE</td><td>839+415M</td><td>768</td><td>800</td><td>1.51</td><td>242.9</td><td>0.79</td><td>0.63</td><td>1.13</td><td>262.6</td><td>0.78</td><td>0.67</td></tr>
+              <tr><td>LV-RAE<sup>*</sup></td><td>839+415M</td><td>768</td><td>800</td><td>2.42</td><td>223.8</td><td>0.77</td><td>0.64</td><td>1.82</td><td>249.7</td><td>0.75</td><td>0.67</td></tr>
+              <tr class="ours"><td>DJT (ours)</td><td><strong>870M</strong></td><td>768</td><td>800</td><td><strong>1.29</strong></td><td>234.6</td><td>0.79</td><td>0.65</td><td><strong>0.97</strong></td><td>264.7</td><td>0.77</td><td>0.66</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <figcaption><strong>Class-conditional generation on ImageNet 256&times;256.</strong> Params count the unique parameters (denoiser + decoder) required by the complete generation pipeline at inference time. Dim is the bottleneck dimension of the corresponding autoencoder. <sup>*</sup> The encoder (DINOv2) is fine-tuned for reconstruction.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+</main>
+
+<footer class="footer">
+  <p>Project page of <em>Unifying Latent Denoiser with Decoder Makes Robust Image Generation</em>.</p>
+</footer>
+
+</body>
+</html>
