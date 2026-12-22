@@ -74,11 +74,30 @@ h3 {
   font-weight: 750;
   line-height: 1.12;
   letter-spacing: -0.022em;
+  text-wrap: balance;
 }
-.authors { margin: 22px 0 0; color: var(--ink); font-size: 19px; font-weight: 600; }
+.venue {
+  margin: 16px 0 0;
+  color: var(--muted);
+  font-size: 17px;
+  line-height: 1.4;
+}
+.venue strong { color: var(--accent); letter-spacing: 0.02em; }
+.venue::before, .venue::after {
+  content: "";
+  display: inline-block;
+  width: 40px;
+  height: 1px;
+  margin: 0 14px;
+  vertical-align: middle;
+  background: #b9cede;
+}
+.authors { margin: 16px 0 0; color: var(--ink); font-size: 19px; font-weight: 600; text-wrap: balance; }
+.authors span { white-space: nowrap; }
 .authors sup, .contact sup { font-size: 0.7em; }
 .affiliation { margin: 6px 0 0; color: var(--text); font-size: 16.5px; }
 .contact { margin: 4px 0 0; color: var(--muted); font-size: 14.5px; }
+.contact span::before { content: "· "; }
 .soon-note {
   display: inline-block;
   padding: 4px 14px;
@@ -254,7 +273,10 @@ tr.ours td:first-child { font-weight: 600; }
   body { font-size: 16px; }
   .section { padding: 24px 16px; }
   .hero { padding-top: 32px; }
-  .eyebrow { font-size: 11.5px; letter-spacing: 0.04em; }
+  .eyebrow { font-size: 11.5px; letter-spacing: 0.04em; text-wrap: balance; }
+  .venue { font-size: 16px; }
+  .venue::before, .venue::after { width: 24px; margin: 0 10px; }
+  .authors { font-size: 17px; line-height: 1.45; }
   .lead, .abstract { font-size: 16.5px; }
   .card, .figure-card { padding: 18px; }
   .sample-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
@@ -263,6 +285,15 @@ tr.ours td:first-child { font-weight: 600; }
   table { font-size: 14px; }
   /* Wide diagrams keep a legible size and scroll sideways instead of shrinking. */
   .scroll-x img { min-width: 560px; }
+}
+
+@media (max-width: 540px) {
+  .hero h1 { font-size: clamp(26px, 8vw, 30px); }
+  .affiliation { font-size: 15px; text-wrap: balance; }
+  .contact { font-size: clamp(12.5px, 3.6vw, 14px); }
+  .contact span { display: block; }
+  .contact span::before { content: none; }
+  .links:has(.is-soon) { max-width: 260px; margin: 20px auto 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {
