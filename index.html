@@ -209,11 +209,43 @@
     </div>
   </section>
 
+  <!-- ============================== BibTeX ============================== -->
+  <section id="bibtex" class="section alt">
+    <div class="narrow">
+      <h2>BibTeX</h2>
+      <div class="citation">
+        <pre><code id="bibtex-entry">@misc{wang2026unifyinglatentdenoiserdecoder,
+  title={Unifying Latent Denoiser with Decoder Makes Robust Image Generation},
+  author={Lu Wang and Tianren Ma and Mu Zhang and Qixiang Ye},
+  year={2026},
+  eprint={2612.36551},
+  archivePrefix={arXiv},
+  primaryClass={cs.CV},
+  url={https://arxiv.org/abs/2612.36551},
+}</code></pre>
+        <button type="button" class="copy-citation" aria-label="Copy BibTeX citation" aria-live="polite">Copy</button>
+      </div>
+    </div>
+  </section>
+
 </main>
 
 <footer class="footer">
   <p>Project page of <em>Unifying Latent Denoiser with Decoder Makes Robust Image Generation</em>.</p>
 </footer>
+
+<script>
+  const copyCitation = document.querySelector('.copy-citation');
+  copyCitation.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(document.querySelector('#bibtex-entry').textContent);
+      copyCitation.textContent = 'Copied!';
+    } catch (error) {
+      copyCitation.textContent = 'Copy failed';
+    }
+    setTimeout(() => { copyCitation.textContent = 'Copy'; }, 2000);
+  });
+</script>
 
 </body>
 </html>
